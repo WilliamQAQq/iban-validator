@@ -4,7 +4,9 @@
 //   node main.mjs < input.txt > output.txt
 //   node main.mjs input.txt output.txt
 //   node main.mjs --input=input.txt --output=output.txt
-//   node main.mjs            (empty stdin: /input/*.in -> /output/*.out)
+//   node main.mjs            (empty stdin: batch mode, see below)
+// Batch mode reads *.in from $MAKEFUN_INPUT_DIR (default /input) and writes
+// the matching *.out files to $MAKEFUN_OUTPUT_DIR (default /output).
 //
 // One candidate per input line; spaces are removed and letters upper-cased.
 // Output per line: "<CC> VALID" or "<CC> INVALID" ("XX" when the cleaned
@@ -194,11 +196,17 @@ function writeOutput(outputPath, buf) {
   else fs.writeFileSync(outputPath, buf);
 }
 
-// /input/<id>.in -> /output/<id>.out for every regular file in /input.
+// <inputDir>/<id>.in -> <outputDir>/<id>.out for every regular file in the
+// input directory. The directories come from the MAKEFUN_INPUT_DIR and
+// MAKEFUN_OUTPUT_DIR environment variables, falling back to /input and
+// /output when they are unset (or empty).
 function processInputDirectory() {
+  const inputDir = process.env.MAKEFUN_INPUT_DIR || '/input';
+  const outputDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+
   let names;
   try {
-    names = fs.readdirSync('/input');
+    names = fs.readdirSync(inputDir);
   } catch (err) {
     if (err.code === 'ENOENT') return; // nothing to do
     throw err;
@@ -206,12 +214,12 @@ function processInputDirectory() {
   names = names.filter((name) => name.endsWith('.in')).sort();
   if (names.length === 0) return;
 
-  fs.mkdirSync('/output', { recursive: true });
+  fs.mkdirSync(outputDir, { recursive: true });
   for (const name of names) {
-    const inPath = '/input/' + name;
+    const inPath = inputDir + '/' + name;
     if (!fs.statSync(inPath).isFile()) continue;
     const result = processBuffer(fs.readFileSync(inPath));
-    fs.writeFileSync('/output/' + name.slice(0, -3) + '.out', result);
+    fs.writeFileSync(outputDir + '/' + name.slice(0, -3) + '.out', result);
   }
 }
 
@@ -268,7 +276,7 @@ function main() {
     // Explicit stdin/stdout use, or stdin actually carried the input.
     writeOutput(outputPath, processBuffer(data));
   } else {
-    // No arguments and empty stdin: the /input -> /output batch mode.
+    // No arguments and empty stdin: batch mode over the input directory.
     processInputDirectory();
   }
 }

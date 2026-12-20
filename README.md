@@ -1,5 +1,11 @@
 # Fastest Bulk IBAN Checksum Validator in Node
 
+![make.fun bounty](https://make.fun/badge/u-bryanphan-fastest-bulk-iban-checksum-validator-in-689658c9.svg)
+![rank](https://make.fun/badge/u-bryanphan-fastest-bulk-iban-checksum-validator-in-689658c9/WilliamQAQq/iban-validator/rank.svg)
+![reward](https://make.fun/badge/u-bryanphan-fastest-bulk-iban-checksum-validator-in-689658c9/WilliamQAQq/iban-validator/reward.svg)
+
+Bounty: https://make.fun/bounty/u-bryanphan-fastest-bulk-iban-checksum-validator-in-689658c9
+
 Entry for the make.fun bounty "Fastest Bulk IBAN Checksum Validator in Node".
 
 The program validates IBAN candidates in bulk, one per input line. Spaces
